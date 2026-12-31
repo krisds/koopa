@@ -151,3 +151,36 @@ target ifStatement;
    ELSE
      DISPLAY BAD
    END-IF ]
+
+# Empty then branch, e.g. when its statements come from a preprocessor include
++[ IF 1 < 2
+   END-IF ]
+
++[ IF 1 < 2
+   ELSE
+     DISPLAY BAD
+   END-IF ]
+
+-[ IF 1 < 2 ]
+
+# Unrecognised text after the condition is skipped up to the then branch
++[ IF A $LT B
+     DISPLAY GOOD
+   ELSE
+     DISPLAY BAD
+   END-IF ]
+
++[ IF A $LT B THEN
+     DISPLAY GOOD
+   END-IF ]
+
+# CICS values in a condition, also when named by a keyword
++[ IF A = DFHRESP(NORMAL)
+     DISPLAY GOOD
+   END-IF ]
+
++[ IF A = 0 AND (B = DFHVALUE ( START ) )
+     DISPLAY GOOD
+   ELSE
+     DISPLAY BAD
+   END-IF ]

@@ -1,0 +1,22 @@
+target copybook;
+
+# Data entries ahead of the rest of a program, as when the program's
+# header comes from a preprocessor include
++[ 02  FIELD-A  PIC X.
+   LINKAGE SECTION.
+   01  PARM  PIC X.
+   PROCEDURE DIVISION.
+       DISPLAY FIELD-A. ]
+
++[ 02  FIELD-A  PIC X.
+   PROCEDURE DIVISION.
+       DISPLAY FIELD-A. ]
+
+# Data entries and procedure code taking turns in one member
++[ 01  FIELD-A  PIC X.
+   PARA-1.
+       DISPLAY FIELD-A. ]
+
++[ DISPLAY FIELD-A.
+   01  FIELD-A  PIC X.
+   DISPLAY FIELD-A. ]

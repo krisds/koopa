@@ -129,3 +129,11 @@ target evaluateStatement;
    WHEN -1
    WHEN OTHER
         DISPLAY "NOT OK" ]
+
+# CICS values as objects
++[ EVALUATE WS-RESP
+   WHEN DFHRESP(NORMAL)
+        CONTINUE
+   WHEN DFHRESP(NOTFND)
+        DISPLAY "NOT FOUND"
+   END-EVALUATE ]

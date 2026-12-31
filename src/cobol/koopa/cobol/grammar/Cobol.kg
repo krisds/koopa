@@ -31,8 +31,9 @@ def %nokeywords copybook =
     (copyStatement)*
     
     ( (sourceUnit)+
-    | copybookHoldingData
-    | copybookHoldingBehaviour
+    | ( copybookHoldingData [dataDivision] [procedureDivision]
+      | %notempty (copybookHoldingBehaviour)
+      )*
     )
     
     [eof]
@@ -1570,8 +1571,8 @@ def valueOf =
 end
 
 # Cfr. a.o. http://ibmmainframes.com/post-55387.html
-def cicsValue =
-    (DFHVALUE | DFHRESP) '(' justAName ')'
+def %nokeywords cicsValue =
+    (DFHVALUE | DFHRESP) '(' (justAName | keyword) ')'
 end
 
 # See https://sourceforge.net/p/open-cobol/manual/, page 5-15.
@@ -2249,7 +2250,10 @@ end
 def sentence =
     ( .
     | compilerStatement
-    | statement (statement | compilerStatement | continuationOfStatement)* .
+    | statement (statement | compilerStatement | continuationOfStatement)*
+      [ (%not .) (unknown: --> .) ] .
+    | (%not (paragraphName . | sectionName SECTION))
+      (unknown: justAName --> .) .
     )
 end
 
@@ -3460,6 +3464,8 @@ end
 
 def ifStatement =
     IF condition
+      [ (%not (THEN | somethingFollowingAStatement))
+        (unknown: --> (THEN | somethingFollowingAStatement)) ]
       thenBranch
       [elseBranch]
     [`end : END-IF]
@@ -3469,6 +3475,7 @@ def thenBranch =
     [THEN] (
       nestedStatements
     | nestedStatements : (statement : nextSentenceStatement)
+    | %at (ELSE | END-IF)
     )
 end
 
@@ -5222,8 +5229,9 @@ end
 private def relationOperand =
     ( figurativeConstant: (NULL | NULLS)
     | addressOf
-    | identifier  (%not moreArithmeticOp)
+    | identifier  (%not (moreArithmeticOp | '('))
     | literal     (%not moreArithmeticOp)
+    | cicsValue
     | arithmeticExpression
     )
 end
